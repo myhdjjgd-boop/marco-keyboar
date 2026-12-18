@@ -1,0 +1,22 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          python3 -m zipfile -e $(ls | grep zip) project
+          cd $(dirname $(find project -name gradlew | head -1))
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          EXT=apk
+          cp $(find . -name app-debug.$EXT | head -1) $GITHUB_WORKSPACE/appfile
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: appfile
